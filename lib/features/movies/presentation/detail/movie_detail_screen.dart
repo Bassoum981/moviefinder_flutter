@@ -7,6 +7,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/translation/translator.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/message_view.dart';
+import '../../../favorites/favorite_button.dart';
 import '../../domain/movie.dart';
 import '../widgets/poster_image.dart';
 import 'movie_detail_provider.dart';
@@ -38,7 +39,13 @@ class MovieDetailScreen extends ConsumerWidget {
       );
     }
 
-    return Scaffold(appBar: AppBar(), body: body);
+    final summary = detail.value?.toSummary() ?? preview;
+    return Scaffold(
+      appBar: AppBar(
+        actions: [if (summary != null) FavoriteButton(movie: summary)],
+      ),
+      body: body,
+    );
   }
 }
 

@@ -3,10 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/message_view.dart';
+import '../../../favorites/favorite_button.dart';
 import '../../data/movie_repository.dart';
 import '../widgets/movie_list_tile.dart';
 import 'movie_search_notifier.dart';
+import 'search_history_notifier.dart';
 import 'search_state.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
@@ -32,6 +35,24 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     _notifier.onQueryChanged('');
   }
 
+  /// Validation clavier : recherche immédiate + historique.
+  void _submit(String text) {
+    _notifier.submit(text);
+    ref
+        .read(searchHistoryProvider.notifier)
+        .add(MovieRepository.normalizeQuery(text));
+  }
+
+  /// Recherche relancée depuis l'historique.
+  void _searchFromHistory(String query) {
+    _textController.value = TextEditingValue(
+      text: query,
+      selection: TextSelection.collapsed(offset: query.length),
+    );
+    FocusScope.of(context).unfocus();
+    _submit(query);
+  }
+
   Future<void> _pickYear(int? current) async {
     final picked = await showDialog<int>(
       context: context,
@@ -53,7 +74,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             child: _SearchField(
               controller: _textController,
               onChanged: _notifier.onQueryChanged,
-              onSubmitted: _notifier.submit,
+              onSubmitted: _submit,
               onClear: _clear,
             ),
           ),
@@ -75,7 +96,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          Expanded(child: _SearchBody(state: state)),
+          Expanded(
+            child: _SearchBody(
+              state: state,
+              onHistorySelected: _searchFromHistory,
+            ),
+          ),
         ],
       ),
     );
@@ -124,14 +150,20 @@ class _SearchField extends StatelessWidget {
 }
 
 class _SearchBody extends ConsumerWidget {
-  const _SearchBody({required this.state});
+  const _SearchBody({required this.state, required this.onHistorySelected});
 
   final SearchState state;
+  final ValueChanged<String> onHistorySelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(movieSearchProvider.notifier);
+    final history = ref.watch(searchHistoryProvider);
     return switch (state) {
+      SearchState(query: '') when history.isNotEmpty => _RecentSearches(
+        entries: history,
+        onSelected: onHistorySelected,
+      ),
       SearchState(query: '') => const MessageView(
         icon: Icons.movie_filter_outlined,
         title: 'Recherchez un film',
@@ -190,8 +222,12 @@ class _ResultsList extends ConsumerWidget {
           return MovieListTile(
             key: ValueKey(movie.id),
             movie: movie,
-            onTap: () =>
-                context.push(AppRoutes.movieDetail(movie.id), extra: movie),
+            trailing: FavoriteButton(movie: movie),
+            onTap: () {
+              // Ouvrir un résultat = recherche « utile » : on l'historise.
+              ref.read(searchHistoryProvider.notifier).add(state.query);
+              context.push(AppRoutes.movieDetail(movie.id), extra: movie);
+            },
           );
         }
         final loadMoreError = state.loadMoreError;
@@ -219,6 +255,57 @@ class _ResultsList extends ConsumerWidget {
           onVisible: notifier.loadMore,
         );
       },
+    );
+  }
+}
+
+class _RecentSearches extends ConsumerWidget {
+  const _RecentSearches({required this.entries, required this.onSelected});
+
+  final List<String> entries;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final history = ref.read(searchHistoryProvider.notifier);
+    final textTheme = Theme.of(context).textTheme;
+    return ListView(
+      keyboardDismissBehavior: .onDrag,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 4, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'RECHERCHES RÉCENTES',
+                  style: textTheme.labelSmall?.copyWith(
+                    color: AppColors.muted,
+                    letterSpacing: 1.2,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: history.clear,
+                child: const Text('Effacer'),
+              ),
+            ],
+          ),
+        ),
+        for (final entry in entries)
+          ListTile(
+            leading: const Icon(Icons.history_rounded, color: AppColors.muted),
+            title: Text(entry),
+            onTap: () => onSelected(entry),
+            trailing: IconButton(
+              icon: const Icon(Icons.close_rounded, size: 18),
+              color: AppColors.muted,
+              tooltip: 'Retirer « $entry » de l’historique',
+              onPressed: () => history.remove(entry),
+            ),
+          ),
+      ],
     );
   }
 }

@@ -106,6 +106,12 @@ abstract final class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: AppColors.foreground),
       ),
+      snackBarTheme: const SnackBarThemeData(
+        backgroundColor: AppColors.surfaceHighest,
+        contentTextStyle: TextStyle(color: AppColors.foreground),
+        actionTextColor: AppColors.foreground,
+        behavior: SnackBarBehavior.floating,
+      ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: AppColors.foreground,
       ),

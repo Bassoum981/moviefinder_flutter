@@ -5,12 +5,20 @@ import 'poster_image.dart';
 
 /// Ligne de résultat : affiche, titre, année.
 class MovieListTile extends StatelessWidget {
-  const MovieListTile({super.key, required this.movie, this.onTap});
+  const MovieListTile({
+    super.key,
+    required this.movie,
+    this.onTap,
+    this.trailing,
+  });
 
   static const posterWidth = 56.0;
 
   final MovieSummary movie;
   final VoidCallback? onTap;
+
+  /// Action en fin de ligne (ex. bouton favori).
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +57,7 @@ class MovieListTile extends StatelessWidget {
                 ],
               ),
             ),
+            ?trailing,
           ],
         ),
       ),

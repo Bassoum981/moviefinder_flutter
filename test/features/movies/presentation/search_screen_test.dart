@@ -3,11 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:movie_finder/core/error/app_exception.dart';
-import 'package:movie_finder/features/movies/data/movie_repository.dart';
 import 'package:movie_finder/features/movies/presentation/search/movie_search_notifier.dart';
 import 'package:movie_finder/features/movies/presentation/search/search_screen.dart';
 
 import '../../../helpers/movie_fixtures.dart';
+import '../../../helpers/test_overrides.dart';
 
 void main() {
   late MockMovieRepository repo;
@@ -17,7 +17,7 @@ void main() {
   Future<void> pumpScreen(WidgetTester tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [movieRepositoryProvider.overrideWithValue(repo)],
+        overrides: await testOverrides(repository: repo),
         child: const MaterialApp(home: SearchScreen()),
       ),
     );

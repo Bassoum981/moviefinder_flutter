@@ -7,13 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:movie_finder/app.dart';
 import 'package:movie_finder/core/error/app_exception.dart';
-import 'package:movie_finder/core/translation/translator.dart';
-import 'package:movie_finder/features/movies/data/movie_repository.dart';
 import 'package:movie_finder/features/movies/domain/movie.dart';
 import 'package:movie_finder/features/movies/presentation/detail/movie_detail_screen.dart';
 
 import '../../../helpers/fake_translator.dart';
 import '../../../helpers/movie_fixtures.dart';
+import '../../../helpers/test_overrides.dart';
 
 const _inception = MovieDetail(
   id: 'tt1375666',
@@ -37,20 +36,18 @@ void main() {
     translator = FakeTranslator();
   });
 
-  List<Override> overrides() => [
-    movieRepositoryProvider.overrideWithValue(repo),
-    translatorProvider.overrideWithValue(translator),
-  ];
+  Future<List<Override>> overrides() =>
+      testOverrides(repository: repo, translator: translator);
 
   void stubDetail(Future<MovieDetail> Function() answer) {
     when(() => repo.getById(any(), cancelToken: any(named: 'cancelToken')))
         .thenAnswer((_) => answer());
   }
 
-  Future<void> pumpDetail(WidgetTester tester, {MovieSummary? preview}) {
+  Future<void> pumpDetail(WidgetTester tester, {MovieSummary? preview}) async {
     return tester.pumpWidget(
       ProviderScope(
-        overrides: overrides(),
+        overrides: await overrides(),
         child: MaterialApp(
           home: MovieDetailScreen(movieId: 'tt1375666', preview: preview),
         ),
@@ -150,7 +147,10 @@ void main() {
     stubDetail(() async => _inception);
 
     await tester.pumpWidget(
-      ProviderScope(overrides: overrides(), child: const MovieFinderApp()),
+      ProviderScope(
+        overrides: await overrides(),
+        child: const MovieFinderApp(),
+      ),
     );
     await tester.enterText(find.byType(TextField), 'inception');
     await tester.testTextInput.receiveAction(TextInputAction.search);

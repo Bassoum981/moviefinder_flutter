@@ -12,7 +12,7 @@ Client Flutter (iOS / Android) de l'API REST **MovieFinder** (backend Spring Boo
 - Clé API : intégrée au binaire via `--dart-define` (risque accepté : usage personnel, clé client dédiée et révocable). Ne jamais la logger.
 
 ### Feuille de route
-0. Fondations ✅ · 1. Couche data ✅ · 2. Recherche ✅ · 3. Détail ✅ · 4. Favoris + historique · 5. Qualité et livraison (a11y, CI, icônes, flavors).
+0. Fondations ✅ · 1. Couche data ✅ · 2. Recherche ✅ · 3. Détail ✅ · 4. Favoris + historique ✅ · 5. Qualité et livraison (a11y, CI, icônes, flavors).
 
 ## Architecture
 
@@ -23,12 +23,19 @@ Flux de données : `dioProvider` (`lib/core/network/api_client.dart`, header `X-
 - Modèles `freezed` dans `lib/features/movies/domain/movie.dart`, avec `fromJson` directement (le JSON de l'API correspond au domaine, pas de couche DTO séparée). Fichiers `*.freezed.dart` / `*.g.dart` générés : relancer `build_runner` après toute modification.
 - Recherche : `MovieSearchNotifier` (`lib/features/movies/presentation/search/`) porte toute la logique (debounce 500 ms, recherche auto à partir de 3 caractères, sans minimum sur validation clavier, annulation via `CancelToken` + compteur de génération contre les réponses obsolètes, cache LRU mémoire de 30 pages, dédoublonnage par id entre pages). L'écran ne fait que lire `SearchState` (pattern matching sur ses champs) ; la page suivante est déclenchée par la construction du pied de liste (`_LoadMoreTrigger`).
 - Détail : route `/movie/:id` (`AppRoutes.movieDetail(id)`, `MovieSummary` passé en `extra` pour un affichage immédiat). `movieDetailProvider` (`FutureProvider.autoDispose.family`) annule la requête à la fermeture et garde la fiche 10 min (`keepAlive` + timer). Transition Hero de l'affiche via `posterHeroTag(id)` : tout nouvel écran affichant une affiche de film doit réutiliser ce tag, et une même liste ne doit jamais contenir deux fois le même id.
+- Navigation : `StatefulShellRoute.indexedStack` (`lib/core/router/app_router.dart` + `app_shell.dart`), onglets Recherche (`/`) et Favoris (`/favorites`), chacun avec sa pile ; le détail existe dans les deux branches (`AppRoutes.movieDetail(id, base: …)`).
+- Stockage local : `SharedPreferences` chargé dans `main()` puis injecté via `sharedPreferencesProvider` (`lib/core/storage/`). Favoris = JSON de `MovieSummary` (`favorites.v1`, `lib/features/favorites/`), historique = 10 chaînes max (`search_history.v1`). Changer le format ⇒ nouvelle clé versionnée. L'historique n'enregistre que les recherches volontaires (validation clavier, ouverture d'un résultat), jamais les saisies du debounce.
+- Tests widget : partir de `testOverrides(...)` (`test/helpers/test_overrides.dart`), qui fournit stockage en mémoire, traducteur factice et repository mocké.
 - **Relance automatique Riverpod désactivée** (`retry: (_, _) => null` sur `ProviderScope` dans `main.dart` et sur `movieDetailProvider`) pour protéger le quota OMDb ; les relances passent par `ref.invalidate` sur action utilisateur.
 - **Données en français** (OMDb ne renvoie que de l'anglais) : genres et classification traduits par dictionnaire (`lib/core/i18n/movie_labels.dart`) ; synopsis traduit **sur l'appareil** par Google ML Kit (`lib/core/translation/translator.dart`, interface `TextTranslator`, `translationProvider`), modèle FR ≈ 30 Mo téléchargé à la première traduction. L'original reste affiché pendant la traduction et en cas d'échec ; mention « Traduit automatiquement par Google » obligatoire (conditions ML Kit). Titres et recherche restent en anglais. En test, surcharger `translatorProvider` avec `FakeTranslator` (`test/helpers/`).
 - **Config native iOS ML Kit (SwiftPM)** : `OTHER_LDFLAGS = -ObjC -all_load` sur la cible Runner et `ios/Runner/MLKitTranslate_resource.bundle` (release `d-date/google-mlkit-swiftpm` 9.0.3) dans Copy Bundle Resources. À refaire si le projet iOS est régénéré ou si la version du plugin change.
 - Formats d'affichage français (durée, date, note) : `lib/core/utils/formatters.dart`, sans `intl`.
 - `AppException.isRetryable` décide de l'affichage du bouton « Réessayer » ; `MessageView.error` (`lib/core/widgets/`) est la vue d'erreur partagée.
 - Tests HTTP : `test/helpers/fake_http_adapter.dart` (faux `HttpClientAdapter` injecté via `createDio(..., adapter:, enableLogging: false)`), jamais d'appel réseau réel. Repository testé avec `mocktail`. Notifier et écrans : `MockMovieRepository` et fixtures dans `test/helpers/movie_fixtures.dart`, injectés via `movieRepositoryProvider.overrideWithValue` (pas d'URL d'affiche dans les fixtures : `CachedNetworkImage` ne fonctionne pas en test widget).
+
+## Git
+
+Committer chaque changement (une étape ou correction = un commit), message en français, **auteur = identité Git de l'utilisateur, sans trailer `Co-Authored-By` ni mention de Claude**. Vérifier qu'aucun secret (`.env`) n'est indexé. Ne pas pousser sans demande.
 
 ## Commandes
 
