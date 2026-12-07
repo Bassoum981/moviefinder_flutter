@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Analyse et tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      - name: Dépendances
+        run: flutter pub get
+
+      - name: Code généré à jour (freezed / json_serializable)
+        run: |
+          dart run build_runner build -d
+          git diff --exit-code -- lib
+
+      - name: Formatage
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analyse statique
+        run: flutter analyze
+
+      # Aucun secret ni appel au backend : HTTP, stockage et traduction
+      # sont simulés dans les tests.
+      - name: Tests
+        run: flutter test
