@@ -1,0 +1,7 @@
+# Copier en android/key.properties (ignoré par Git) et renseigner.
+# storeFile est relatif à android/app/ ; garder le keystore HORS du dépôt
+# (ou dans un emplacement ignoré : *.jks / *.keystore le sont déjà).
+storeFile=/Users/<vous>/keys/moviefinder-upload.jks
+storePassword=
+keyAlias=upload
+keyPassword=
