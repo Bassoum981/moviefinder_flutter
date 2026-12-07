@@ -13,8 +13,14 @@ class FavoriteButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isFavorite = ref.watch(isFavoriteProvider(movie.id));
+    // Le titre est dans l'info-bulle (et donc le libellé lu) : dans une
+    // liste, « Ajouter aux favoris » répété ne dit pas de quel film il s'agit.
+    final label = isFavorite
+        ? 'Retirer « ${movie.title} » des favoris'
+        : 'Ajouter « ${movie.title} » aux favoris';
     return IconButton(
-      tooltip: isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris',
+      tooltip: label,
+      isSelected: isFavorite,
       onPressed: () => ref.read(favoritesProvider.notifier).toggle(movie),
       icon: AnimatedSwitcher(
         duration: const Duration(milliseconds: 150),
@@ -23,6 +29,7 @@ class FavoriteButton extends ConsumerWidget {
         child: Icon(
           isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
           key: ValueKey(isFavorite),
+          semanticLabel: label,
         ),
       ),
     );

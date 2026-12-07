@@ -208,10 +208,14 @@ class _ResultsList extends ConsumerWidget {
         if (index == 0) {
           return Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Text(
-              '$total résultat${total > 1 ? 's' : ''} pour « ${state.query} »',
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            // Annoncé par le lecteur d'écran à l'arrivée des résultats.
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                '$total résultat${total > 1 ? 's' : ''} pour « ${state.query} »',
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           );
@@ -337,7 +341,10 @@ class _LoadMoreTriggerState extends State<_LoadMoreTrigger> {
       child: Center(
         child: SizedBox.square(
           dimension: 24,
-          child: CircularProgressIndicator(strokeWidth: 2),
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            semanticsLabel: 'Chargement',
+          ),
         ),
       ),
     );

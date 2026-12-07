@@ -58,9 +58,9 @@ void main() {
     await pumpApp(tester);
     await search(tester, 'film');
 
-    await tester.tap(find.byTooltip('Ajouter aux favoris').first);
+    await tester.tap(find.byTooltip('Ajouter « Film tt1 » aux favoris'));
     await tester.pump();
-    expect(find.byTooltip('Retirer des favoris'), findsOneWidget);
+    expect(find.byTooltip('Retirer « Film tt1 » des favoris'), findsOneWidget);
 
     await openTab(tester, 'Favoris');
     expect(find.text('Film tt1'), findsOneWidget);
@@ -96,9 +96,9 @@ void main() {
     await tester.tap(find.text('Film tt2'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Ajouter aux favoris'));
+    await tester.tap(find.byTooltip('Ajouter « Détail » aux favoris'));
     await tester.pump();
-    expect(find.byTooltip('Retirer des favoris'), findsOneWidget);
+    expect(find.byTooltip('Retirer « Détail » des favoris'), findsOneWidget);
 
     await openTab(tester, 'Favoris');
     expect(find.text('Détail'), findsOneWidget); // titre issu du détail

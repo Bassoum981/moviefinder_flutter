@@ -24,43 +24,64 @@ class MovieListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final year = movie.year;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(
-          children: [
-            Hero(
-              tag: posterHeroTag(movie.id),
-              child: PosterImage(url: movie.posterUrl, width: posterWidth),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: .start,
-                children: [
-                  Text(
-                    movie.title,
-                    style: theme.textTheme.titleMedium,
-                    maxLines: 2,
-                    overflow: .ellipsis,
+    final content = Row(
+      children: [
+        Hero(
+          tag: posterHeroTag(movie.id),
+          child: PosterImage(url: movie.posterUrl, width: posterWidth),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Text(
+                movie.title,
+                style: theme.textTheme.titleMedium,
+                maxLines: 2,
+                overflow: .ellipsis,
+              ),
+              if (year != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  '$year',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
-                  if (year != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      '$year',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+
+    // Lecteur d'écran : la ligne est lue d'un bloc (« Titre, année »),
+    // l'action de fin de ligne reste un élément séparé.
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            button: onTap != null,
+            label: year == null ? movie.title : '${movie.title}, $year',
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  8,
+                  trailing == null ? 16 : 0,
+                  8,
+                ),
+                child: content,
               ),
             ),
-            ?trailing,
-          ],
+          ),
         ),
-      ),
+        if (trailing != null)
+          Padding(padding: const EdgeInsets.only(right: 4), child: trailing),
+      ],
     );
   }
 }

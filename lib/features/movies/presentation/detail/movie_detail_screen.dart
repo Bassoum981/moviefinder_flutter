@@ -71,7 +71,10 @@ class _LoadingContent extends StatelessWidget {
         const Center(
           child: SizedBox.square(
             dimension: 24,
-            child: CircularProgressIndicator(strokeWidth: 2),
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              semanticsLabel: 'Chargement',
+            ),
           ),
         ),
       ],
@@ -322,10 +325,7 @@ class _TranslatedTextState extends ConsumerState<_TranslatedText> {
             ),
           ),
           TextButton(
-            style: TextButton.styleFrom(
-              visualDensity: VisualDensity.compact,
-              textStyle: textTheme.labelMedium,
-            ),
+            style: TextButton.styleFrom(textStyle: textTheme.labelMedium),
             onPressed: () => setState(() => _showOriginal = !_showOriginal),
             child: Text(
               _showOriginal ? 'Voir la traduction' : "Voir l'original",
