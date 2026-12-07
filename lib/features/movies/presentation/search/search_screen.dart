@@ -351,27 +351,77 @@ class _LoadMoreTriggerState extends State<_LoadMoreTrigger> {
   }
 }
 
-class _YearPickerDialog extends StatelessWidget {
+/// Choix de l'année : la plus récente en premier, liste positionnée sur
+/// l'année déjà sélectionnée.
+class _YearPickerDialog extends StatefulWidget {
   const _YearPickerDialog({this.initialYear});
 
   final int? initialYear;
 
   @override
+  State<_YearPickerDialog> createState() => _YearPickerDialogState();
+}
+
+class _YearPickerDialogState extends State<_YearPickerDialog> {
+  static const _itemExtent = 52.0;
+
+  late final List<int> _years = [
+    for (
+      var year = DateTime.now().year + 1;
+      year >= MovieRepository.minYear;
+      year--
+    )
+      year,
+  ];
+
+  late final ScrollController _controller = ScrollController(
+    initialScrollOffset: _initialOffset(),
+  );
+
+  double _initialOffset() {
+    final index = widget.initialYear == null
+        ? -1
+        : _years.indexOf(widget.initialYear!);
+    // Deux lignes au-dessus de l'année choisie, pour la situer.
+    return index <= 2 ? 0 : (index - 2) * _itemExtent;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final initial = initialYear == null ? null : DateTime(initialYear!);
+    final textTheme = Theme.of(context).textTheme;
     return AlertDialog(
       title: const Text('Année de sortie'),
       contentPadding: const EdgeInsets.symmetric(vertical: 8),
       content: SizedBox(
         width: 300,
-        height: 320,
-        child: YearPicker(
-          firstDate: DateTime(MovieRepository.minYear),
-          lastDate: DateTime(now.year + 5),
-          currentDate: now,
-          selectedDate: initial,
-          onChanged: (date) => Navigator.of(context).pop(date.year),
+        height: _itemExtent * 6.5, // la demi-ligne signale le défilement
+        child: ListView.builder(
+          controller: _controller,
+          itemExtent: _itemExtent,
+          itemCount: _years.length,
+          itemBuilder: (context, index) {
+            final year = _years[index];
+            final selected = year == widget.initialYear;
+            return ListTile(
+              selected: selected,
+              selectedColor: AppColors.foreground,
+              selectedTileColor: AppColors.surfaceHighest,
+              title: Text(
+                '$year',
+                textAlign: .center,
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
+              onTap: () => Navigator.of(context).pop(year),
+            );
+          },
         ),
       ),
       actions: [

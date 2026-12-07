@@ -150,14 +150,8 @@ void main() {
 
     await tester.tap(find.text('Toutes les années'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('2021'),
-      200,
-      scrollable: find.descendant(
-        of: find.byType(YearPicker),
-        matching: find.byType(Scrollable),
-      ),
-    );
+    await tester.ensureVisible(find.text('2021'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('2021'));
     await tester.pumpAndSettle();
 
@@ -170,5 +164,38 @@ void main() {
       ),
     ).called(1);
     expect(find.text('2021'), findsOneWidget); // libellé du filtre
+  });
+
+  testWidgets("le sélecteur d'année commence par les années récentes", (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+
+    await tester.tap(find.text('Toutes les années'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('${DateTime.now().year}'), findsOneWidget);
+    expect(find.text('1874'), findsNothing);
+  });
+
+  testWidgets("le sélecteur s'ouvre sur l'année déjà choisie", (tester) async {
+    when(() => anySearch(repo)).thenAnswer((_) async => searchPage(['tt1']));
+    await pumpScreen(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SearchScreen)),
+    );
+    container.read(movieSearchProvider.notifier).setYear(1985);
+    await tester.pump();
+
+    await tester.tap(find.text('1985'));
+    await tester.pumpAndSettle();
+
+    final selected = tester.widget<ListTile>(
+      find.ancestor(
+        of: find.text('1985').last,
+        matching: find.byType(ListTile),
+      ),
+    );
+    expect(selected.selected, isTrue);
   });
 }
