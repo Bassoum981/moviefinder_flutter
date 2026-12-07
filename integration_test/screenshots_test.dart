@@ -118,5 +118,12 @@ void main() {
     await waitFor(tester, find.byIcon(Icons.favorite_rounded));
     await wait(tester, const Duration(seconds: 2));
     await capture(tester, '05-favoris');
+
+    // À propos (depuis l'onglet Recherche).
+    await tester.tap(find.text('Recherche').last);
+    await wait(tester, const Duration(milliseconds: 500));
+    await tester.tap(find.byTooltip('À propos'));
+    await waitFor(tester, find.text('DONNÉES'));
+    await capture(tester, '06-a-propos');
   });
 }

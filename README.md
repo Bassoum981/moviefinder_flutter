@@ -20,7 +20,7 @@
   <tr>
     <td align="center"><img src="docs/screenshots/04-filtre-annee.png" width="200" alt="Filtre par année de sortie"><br><sub>Filtre par année</sub></td>
     <td align="center"><img src="docs/screenshots/05-favoris.png" width="200" alt="Liste des favoris"><br><sub>Favoris</sub></td>
-    <td></td>
+    <td align="center"><img src="docs/screenshots/06-a-propos.png" width="200" alt="Page À propos"><br><sub>À propos</sub></td>
   </tr>
 </table>
 
@@ -33,6 +33,7 @@
 - **Historique** des 10 dernières recherches.
 - **Sobre en requêtes** : debounce, annulation des requêtes obsolètes, cache mémoire des pages et des fiches, aucune relance automatique (le quota OMDb est de 1 000 requêtes par jour).
 - **Accessibilité** : libellés pour lecteur d'écran, cibles tactiles de 48 px, texte agrandi jusqu'à 200 %, vérifiés par des tests.
+- **Page À propos** : version, sources des données, confidentialité, licences open source.
 - Thème sombre unique, aligné sur l'icône.
 
 ## Stack
