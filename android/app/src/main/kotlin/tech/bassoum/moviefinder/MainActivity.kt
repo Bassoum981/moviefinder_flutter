@@ -1,4 +1,4 @@
-package com.example.movie_finder
+package tech.bassoum.moviefinder
 
 import io.flutter.embedding.android.FlutterActivity
 
