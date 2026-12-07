@@ -104,6 +104,22 @@ void main() {
     });
   });
 
+  testWidgets('règles d’accessibilité : page À propos', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(tester);
+    await tester.tap(find.byTooltip('À propos'));
+    await tester.pumpAndSettle();
+    await expectGuidelines(tester);
+    handle.dispose();
+  });
+
+  testWidgets('texte agrandi (200 %) : page À propos', (tester) async {
+    await pumpApp(tester, textScale: 2);
+    await tester.tap(find.byTooltip('À propos'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   group('lecteur d’écran', () {
     testWidgets('un résultat est lu en une seule fois (titre, année)', (
       tester,

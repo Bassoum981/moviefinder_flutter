@@ -66,7 +66,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final state = ref.watch(movieSearchProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('MovieFinder')),
+      appBar: AppBar(
+        title: const Text('MovieFinder'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.info_outline_rounded),
+            tooltip: 'À propos',
+            onPressed: () => context.push(AppRoutes.about),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
