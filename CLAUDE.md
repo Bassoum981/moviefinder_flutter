@@ -7,12 +7,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Client Flutter (iOS / Android) de l'API REST **MovieFinder** (backend Spring Boot séparé, hors de ce dépôt). Le contrat de l'API est décrit dans `ApiReadme.md` : c'est la référence pour les modèles, les routes et la gestion d'erreurs côté client.
 
 ### Décisions actées
+- Identifiant d'app : **`tech.bassoum.moviefinder`** (Android `applicationId`/`namespace`, iOS `PRODUCT_BUNDLE_IDENTIFIER`). Ne plus le changer après publication.
 - Cibles : **iOS et Android uniquement** (les dossiers desktop/web générés ne sont pas maintenus).
 - Gestion d'état : **Riverpod** (`flutter_riverpod`, sans codegen), navigation `go_router`, HTTP `dio`, modèles `freezed` + `json_serializable`, favoris locaux via `shared_preferences` (inclus dans la v1).
 - Clé API : intégrée au binaire via `--dart-define` (risque accepté : usage personnel, clé client dédiée et révocable). Ne jamais la logger.
 
 ### Feuille de route
-0. Fondations ✅ · 1. Couche data ✅ · 2. Recherche ✅ · 3. Détail ✅ · 4. Favoris + historique ✅ · 5. Qualité et livraison (a11y, CI, icônes, flavors).
+0. Fondations ✅ · 1. Couche data ✅ · 2. Recherche ✅ · 3. Détail ✅ · 4. Favoris + historique ✅ · 5. Qualité et livraison ✅ (pas de flavors : un seul backend).
 
 ## Architecture
 
@@ -32,6 +33,12 @@ Flux de données : `dioProvider` (`lib/core/network/api_client.dart`, header `X-
 - Formats d'affichage français (durée, date, note) : `lib/core/utils/formatters.dart`, sans `intl`.
 - `AppException.isRetryable` décide de l'affichage du bouton « Réessayer » ; `MessageView.error` (`lib/core/widgets/`) est la vue d'erreur partagée.
 - Tests HTTP : `test/helpers/fake_http_adapter.dart` (faux `HttpClientAdapter` injecté via `createDio(..., adapter:, enableLogging: false)`), jamais d'appel réseau réel. Repository testé avec `mocktail`. Notifier et écrans : `MockMovieRepository` et fixtures dans `test/helpers/movie_fixtures.dart`, injectés via `movieRepositoryProvider.overrideWithValue` (pas d'URL d'affiche dans les fixtures : `CachedNetworkImage` ne fonctionne pas en test widget).
+
+## Livraison
+
+- CI : `.github/workflows/ci.yml` (code généré à jour, `dart format --set-exit-if-changed`, `flutter analyze`, `flutter test`), sans secret. Le code généré (`*.freezed.dart`, `*.g.dart`) est versionné : relancer `build_runner` avant de committer une modification de modèle.
+- Signature Android : `android/key.properties` (ignoré, modèle `android/key.properties.example`) lu par `android/app/build.gradle.kts` ; absent ⇒ release signée avec la clé debug. Vérifier avec `cd android && ./gradlew -q :app:signingReport`.
+- Accessibilité : `test/accessibility_test.dart` applique les règles Flutter (cibles tactiles 48 px, libellés, contraste) et un texte à 200 %. Tout nouvel écran doit y être ajouté. Les lignes de liste exposent un libellé unique (`MovieListTile`), les boutons icônes un `semanticLabel` qui nomme le film.
 
 ## Git
 
