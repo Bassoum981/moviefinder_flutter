@@ -1,0 +1,3 @@
+# Binaires de livraison : contiennent la clé API (.env), ne jamais versionner.
+*
+!.gitignore
